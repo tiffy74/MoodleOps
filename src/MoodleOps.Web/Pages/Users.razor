@@ -1,0 +1,79 @@
+﻿@page "/users"
+@using MoodleOps.Contracts.Users
+@inject MoodleOps.Web.Services.UsersApiClient UsersApiClient
+@inject NavigationManager Navigation
+
+<PageTitle>Users</PageTitle>
+
+<h3>Users</h3>
+
+<div class="mb-3">
+    <input class="form-control" @bind="query" placeholder="Search by username, name, or email" />
+</div>
+
+<button class="btn btn-primary" @onclick="SearchAsync">Search</button>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="alert alert-danger mt-3">@errorMessage</div>
+}
+
+@if (results.Any())
+{
+    <table class="table table-striped mt-3">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Suspended</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var user in results)
+        {
+            <tr>
+                <td>@user.Username</td>
+                <td>@user.FullName</td>
+                <td>@user.Email</td>
+                <td>@(user.IsSuspended ? "Yes" : "No")</td>
+                <td>
+                    <button class="btn btn-sm btn-secondary" @onclick="() => OpenUser(user.MoodleUserId)">Open</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    private string query = string.Empty;
+    private List<UserSummaryResponse> results = [];
+    private string errorMessage = string.Empty;
+
+    private async Task SearchAsync()
+    {
+        errorMessage = string.Empty;
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                results = [];
+                return;
+            }
+
+            results = await UsersApiClient.SearchAsync(query);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void OpenUser(int moodleUserId)
+    {
+        Navigation.NavigateTo($"/users/{moodleUserId}");
+    }
+}

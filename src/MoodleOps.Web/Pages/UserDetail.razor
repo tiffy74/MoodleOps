@@ -1,0 +1,98 @@
+﻿@page "/users/{MoodleUserId:int}"
+@using MoodleOps.Contracts.Enrolments
+@using MoodleOps.Contracts.Users
+@inject MoodleOps.Web.Services.UsersApiClient UsersApiClient
+@inject MoodleOps.Web.Services.EnrolmentsApiClient EnrolmentsApiClient
+
+<PageTitle>User Detail</PageTitle>
+
+<h3>User Detail</h3>
+
+@if (!string.IsNullOrWhiteSpace(message))
+{
+    <div class="alert alert-info">@message</div>
+}
+
+@if (user is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="mb-4">
+        <div><strong>Username:</strong> @user.Username</div>
+        <div><strong>Name:</strong> @user.FullName</div>
+        <div><strong>Email:</strong> @user.Email</div>
+        <div><strong>Suspended:</strong> @(user.IsSuspended ? "Yes" : "No")</div>
+    </div>
+
+    <h4>Enrolments</h4>
+
+    @if (user.Enrolments.Any())
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Short Name</th>
+                    <th>Method</th>
+                    <th>Role</th>
+                    <th>Active</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var enrolment in user.Enrolments)
+            {
+                <tr>
+                    <td>@enrolment.CourseFullName</td>
+                    <td>@enrolment.CourseShortName</td>
+                    <td>@enrolment.EnrolmentMethod</td>
+                    <td>@enrolment.RoleName</td>
+                    <td>@(enrolment.IsActive ? "Yes" : "No")</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger me-2" @onclick="() => ManageAsync(enrolment.MoodleCourseId, "unenrol")">Unenrol</button>
+                        <button class="btn btn-sm btn-warning" @onclick="() => ManageAsync(enrolment.MoodleCourseId, "disable")">Disable</button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No enrolments found.</p>
+    }
+}
+
+@code {
+    [Parameter]
+    public int MoodleUserId { get; set; }
+
+    private UserDetailResponse? user;
+    private string message = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        user = await UsersApiClient.GetByIdAsync(MoodleUserId);
+    }
+
+    private async Task ManageAsync(int moodleCourseId, string action)
+    {
+        var result = await EnrolmentsApiClient.ManageAsync(new ManageEnrolmentRequest
+        {
+            MoodleUserId = MoodleUserId,
+            MoodleCourseId = moodleCourseId,
+            Action = action,
+            Notes = string.Empty
+        });
+
+        message = result?.Message ?? "No response received.";
+        await LoadAsync();
+    }
+}

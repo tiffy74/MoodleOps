@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MoodleOps.Api/MoodleOps.Api.csproj" />
+    <Project Path="src/MoodleOps.Application/MoodleOps.Application.csproj" />
+    <Project Path="src/MoodleOps.Contracts/MoodleOps.Contracts.csproj" />
+    <Project Path="src/MoodleOps.Domain/MoodleOps.Domain.csproj" />
+    <Project Path="src/MoodleOps.Infrastructure/MoodleOps.Infrastructure.csproj" />
+    <Project Path="src/MoodleOps.Web/MoodleOps.Web.csproj">
+      <BuildDependency Project="src/MoodleOps.Api/MoodleOps.Api.csproj" />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MoodleOps.IntegrationTests/MoodleOps.IntegrationTests.csproj" />
+    <Project Path="tests/MoodleOps.UnitTests/MoodleOps.UnitTests.csproj" />
+  </Folder>
+</Solution>
